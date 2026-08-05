@@ -15,7 +15,7 @@ from memory_lab.domain import (
     ReadRequest,
     TenantContext,
 )
-from memory_lab.service import MemoryService
+from memory_lab.services.memory_service import MemoryService
 from memory_lab.storage.markdown_store import MarkdownStore
 
 if sys.platform == "win32":

@@ -62,6 +62,31 @@ runtime/tenants/{tenant_id}/
 
 每个 Markdown 文件的元数据是 JSON front matter，正文仍然是普通 Markdown。解析器使用 JSON 而不是不完整的手写 YAML 解析，确保列表引用在重启后不丢失。
 
+## Browser demo
+
+The project also includes an independent static page in `front/`. It talks to
+the local standard-library JSON API; Markdown remains the only persistence
+backend.
+
+Start the API in one PowerShell:
+
+```powershell
+cd D:\project\agent-memory-lab
+conda run -n memory python -m memory_lab.http_api --host 127.0.0.1 --port 8780 --root .\runtime
+```
+
+Start the static page in a second PowerShell:
+
+```powershell
+cd D:\project\agent-memory-lab\front
+conda run -n memory python -m http.server 5500 --bind 127.0.0.1
+```
+
+Open <http://127.0.0.1:5500>. The page can write events, run the local worker,
+execute Consolidate Once, display Context Package, and evaluate GC. The
+development Tenant ID is sent as an HTTP header and is converted to a
+server-side `TenantContext`; it is never trusted from a request body.
+
 ## Python API
 
 ```python
@@ -72,7 +97,7 @@ from memory_lab.domain import (
     ReadRequest,
     TenantContext,
 )
-from memory_lab.service import MemoryService
+from memory_lab.services.memory_service import MemoryService
 from memory_lab.storage.markdown_store import MarkdownStore
 
 ctx = TenantContext(

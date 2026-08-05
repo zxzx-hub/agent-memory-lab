@@ -21,6 +21,7 @@ dev = [
 [project.scripts]
 memory-lab-demo = "memory_lab.demo:main"
 memory-lab-worker = "memory_lab.demo:worker_main"
+memory-lab-api = "memory_lab.http_api:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

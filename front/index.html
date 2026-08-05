@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent Memory Lab · 可视化演示</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">LOCAL MARKDOWN VALIDATION LAB</p>
+        <h1>Agent Memory Lab</h1>
+        <p class="subtitle">观察 Working Memory、Consolidate Once、长期记忆与 GC 的完整链路</p>
+      </div>
+      <div class="status-pill"><span id="health-dot"></span><span id="health-text">未连接</span></div>
+    </header>
+
+    <main class="shell">
+      <section class="panel config-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">DEVELOPMENT CONTEXT</p>
+            <h2>运行上下文</h2>
+          </div>
+          <button id="health-button" class="button button-ghost">检查 API</button>
+        </div>
+        <div class="form-grid">
+          <label>API 地址<input id="api-base" value="http://127.0.0.1:8780" /></label>
+          <label>Tenant ID<input id="tenant-id" value="tenant_demo" /></label>
+          <label>Principal ID<input id="principal-id" value="user_demo" /></label>
+          <label>Workspace<input id="workspace-id" value="workspace_demo" /></label>
+          <label>Task ID<input id="task-id" value="task_demo" /></label>
+        </div>
+        <p class="hint">Tenant ID 会作为开发环境请求头发送，由 API 服务端创建 TenantContext；不会写入请求正文。</p>
+      </section>
+
+      <section class="workspace-grid">
+        <div class="panel conversation-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">01 · RAW EVENTS</p>
+              <h2>原始事件写入</h2>
+            </div>
+            <span id="event-count" class="counter">0 events</span>
+          </div>
+          <div id="conversation" class="conversation" aria-live="polite">
+            <div class="empty-state">写入一条消息，开始观察记忆链路。</div>
+          </div>
+          <div class="composer">
+            <textarea id="message" rows="4" placeholder="例如：以后给我讲技术方案时，先讲总体架构，再展开字段和代码。"></textarea>
+            <div class="composer-row">
+              <input id="idempotency-key" placeholder="幂等键（可选）" />
+              <label class="checkbox"><input id="force-consolidate" type="checkbox" /> 本次强制收束</label>
+              <button id="send-button" class="button button-primary">写入事件</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel action-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">02 · ORCHESTRATION</p>
+              <h2>调度与治理</h2>
+            </div>
+          </div>
+          <div class="action-list">
+            <button id="worker-button" class="action-card"><strong>运行 Worker</strong><span>执行待处理的 Consolidate 和治理任务</span></button>
+            <button id="consolidate-button" class="action-card"><strong>Consolidate Once</strong><span>立即收束当前 workspace 的增量事件</span></button>
+            <button id="read-button" class="action-card"><strong>读取 Context Package</strong><span>按 token budget 组装当前上下文</span></button>
+            <button id="gc-button" class="action-card"><strong>GC 评估</strong><span>查看降权、归档和删除动作，不直接执行</span></button>
+          </div>
+          <div class="stats-grid">
+            <div><span>事件</span><strong id="stat-events">0</strong></div>
+            <div><span>证据</span><strong id="stat-evidence">0</strong></div>
+            <div><span>候选</span><strong id="stat-candidates">0</strong></div>
+            <div><span>长期记忆</span><strong id="stat-memories">0</strong></div>
+            <div><span>待处理任务</span><strong id="stat-jobs">0</strong></div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="panel context-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">03 · CONTEXT PACKAGE</p>
+            <h2>检索结果与三层记忆</h2>
+          </div>
+          <span id="token-usage" class="counter">尚未读取</span>
+        </div>
+        <div class="context-grid">
+          <div class="context-column">
+            <h3>Working Memory</h3>
+            <pre id="working-memory" class="json-view">暂无数据</pre>
+          </div>
+          <div class="context-column">
+            <h3>Task Checkpoint</h3>
+            <pre id="checkpoint" class="json-view">暂无数据</pre>
+          </div>
+          <div class="context-column long-term-column">
+            <h3>Long-Term Memory</h3>
+            <div id="long-term" class="memory-groups"><div class="empty-state">暂无已治理记忆</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel log-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">REQUEST LOG</p>
+            <h2>操作日志</h2>
+          </div>
+          <button id="clear-log-button" class="button button-ghost">清空日志</button>
+        </div>
+        <div id="request-log" class="request-log"><div class="empty-state">等待操作。</div></div>
+      </section>
+    </main>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

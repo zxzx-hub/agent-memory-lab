@@ -16,7 +16,9 @@ from memory_lab.domain import (
     ReadRequest,
     TenantContext,
 )
-from memory_lab.service import ConsolidationPolicy, MemoryService
+from memory_lab.service import MemoryService as LegacyMemoryService
+from memory_lab.services.consolidate_once import ConsolidationPolicy
+from memory_lab.services.memory_service import MemoryService
 from memory_lab.storage.markdown_store import MarkdownStore
 
 
@@ -41,6 +43,10 @@ def drain(service: MemoryService, ctx: TenantContext) -> None:
     for _ in range(8):
         if not service.dispatcher.run_once(ctx):
             return
+
+
+def test_legacy_service_import_remains_compatible() -> None:
+    assert LegacyMemoryService is MemoryService
 
 
 def consolidate(
